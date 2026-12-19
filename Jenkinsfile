@@ -42,7 +42,7 @@ pipeline {
                     .venv/bin/python -m pytest . -s --junitxml=reports/junit.xml \
                         --environment="$ENVIRONMENT" --base-url="$BASE_URL" \
                         --selenoid-url="$SELENOID_URL" --browser="$BROWSER" \
-                        --browser-version="$BROWSER_VERSION" --headless="$HEADLESS" \
+                        --browser-version="${BROWSER_VERSION:-}" --headless="$HEADLESS" \
                         --resolution="$RESOLUTION"
                 '''
             }
