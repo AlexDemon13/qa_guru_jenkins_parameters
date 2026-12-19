@@ -30,15 +30,23 @@ pipeline {
                         error('Укажите SELENOID_URL в Build with Parameters')
                     }
                 }
-                withCredentials([file(credentialsId: 'qa-guru-selenoid-dotenv', variable: 'SELENOID_ENV_FILE')]) {
-                    sh '''
-                        set +x
-                        .venv/bin/python -m pytest . -s --junitxml=reports/junit.xml \
-                            --environment="$ENVIRONMENT" --base-url="$BASE_URL" \
-                            --selenoid-url="$SELENOID_URL" --browser="$BROWSER" \
-                            --browser-version="$BROWSER_VERSION" --headless="$HEADLESS" \
-                            --resolution="$RESOLUTION"
-                    '''
+                sh '''
+    set -eu
+    export SELENOID_ENV_FILE="$(mktemp)"
+    trap 'rm -f "$SELENOID_ENV_FILE"' EXIT
+
+    cat > "$SELENOID_ENV_FILE" <<'ENVFILE'
+SELENOID_AUTH_URL=https://selenoid.qa.guru/wd/hub
+SELENOID_LOGIN=user1
+SELENOID_PASSWORD=1234
+ENVFILE
+
+    .venv/bin/python -m pytest . -s --junitxml=reports/junit.xml \\
+        --environment="$ENVIRONMENT" --base-url="$BASE_URL" \\
+        --selenoid-url="$SELENOID_URL" --browser="$BROWSER" \\
+        --browser-version="$BROWSER_VERSION" --headless="$HEADLESS" \\
+        --resolution="$RESOLUTION"
+'''
                 }
             }
         }
