@@ -1,0 +1,20 @@
+pipeline {
+    agent none
+    parameters {
+        choice(name: 'ENVIRONMENT', choices: ['dev', 'stage', 'prod'], description: 'Окружение')
+        string(name: 'RUN_LABEL', defaultValue: 'smoke', description: 'Название прогона')
+        booleanParam(name: 'SHOW_DETAILS', defaultValue: false, description: 'Показать подробности')
+    }
+    stages {
+        stage('Show parameters') {
+            steps {
+                echo "ENVIRONMENT=${params.ENVIRONMENT}, RUN_LABEL=${params.RUN_LABEL}, SHOW_DETAILS=${params.SHOW_DETAILS}"
+                script {
+                    if (params.SHOW_DETAILS) {
+                        echo 'Подробный режим включён'
+                    }
+                }
+            }
+        }
+    }
+}
